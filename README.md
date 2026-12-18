@@ -34,6 +34,8 @@ import { createLogger, objectGet } from '@namesmt/utils'
 
 `objectSet` and `objectGet` with creation enabled use own properties when building paths. Inherited containers stay unchanged.
 
+`asyncToBlob` rejects if the canvas encoder returns `null`. `dataURIToBlob` accepts inline `data:` URLs with base64, percent-encoded bytes or plain text. Despite its historical name, `blobToDataURI` creates a temporary `blob:` URL. Release it with `URL.revokeObjectURL(url)` when finished.
+
 Run `pnpm --filter playground dev` to try `variablePrefix` in the browser. The playground imports the TypeScript source directly and reloads when you edit it.
 
 `whileWithTimeout` applies one deadline to the whole loop, including pending conditions and callbacks. A timeout prevents further iterations. It cannot cancel a callback already in progress or interrupt synchronous JavaScript.
