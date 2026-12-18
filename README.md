@@ -34,6 +34,8 @@ import { createLogger, objectGet } from '@namesmt/utils'
 
 `objectSet` and `objectGet` with creation enabled use own properties when building paths. Inherited containers stay unchanged.
 
+Run `pnpm --filter playground dev` to try `variablePrefix` in the browser. The playground imports the TypeScript source directly and reloads when you edit it.
+
 ## Roadmap
 - [ ] Become the legendary 10000x developer
 

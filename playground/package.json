@@ -3,11 +3,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "nodemon -w '../src/**/*.ts' -w 'main.ts' -e .ts -x vite"
+    "dev": "vite"
   },
   "devDependencies": {
-    "@namesmt/utils": "workspace:^",
-    "nodemon": "^3.1.14",
     "vite": "^7.3.6",
     "vite-plugin-inspect": "^11.4.1"
   }
