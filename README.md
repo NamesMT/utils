@@ -30,6 +30,10 @@ pnpm install @namesmt/utils
 import { createLogger, objectGet } from '@namesmt/utils'
 ```
 
+`removeItemsByIndexes` uses positions in the original array. Duplicate indexes count once. Pass `false` as the third argument to edit in place.
+
+`objectSet` and `objectGet` with creation enabled use own properties when building paths. Inherited containers stay unchanged.
+
 ## Roadmap
 - [ ] Become the legendary 10000x developer
 

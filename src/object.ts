@@ -1,3 +1,25 @@
+function setOwn(target: any, key: string, value: any) {
+  if (Object.prototype.hasOwnProperty.call(target, key))
+    target[key] = value
+  else
+    Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true })
+}
+
+function writeTarget(target: any, keys: string[], create: boolean) {
+  for (const key of keys) {
+    const next = Object.prototype.hasOwnProperty.call(target, key) ? target[key] : undefined
+    if (next == null && create) {
+      const child = {}
+      setOwn(target, key, child)
+      target = child
+    }
+    else {
+      target = next
+    }
+  }
+  return target
+}
+
 /**
  * Simple no recursive object get by path with `create` option
  */
@@ -10,12 +32,10 @@ export function objectGet<R = any>(obj: any, path: string | string[], create?: b
 
   path = Array.isArray(path) ? path : path.split('.')
 
-  return path.reduce((prev, curr) => {
-    if (create && prev)
-      prev[curr] = prev[curr] ?? {}
+  if (create)
+    return writeTarget(obj, path, true)
 
-    return prev && prev[curr]
-  }, obj)
+  return path.reduce((prev, curr) => prev && prev[curr], obj)
 }
 
 /**
@@ -30,11 +50,8 @@ export function objectSet<I = any, R = I>(obj: I, path: string | string[], value
 
   path = Array.isArray(path) ? path : path.split('.')
 
-  // Get object omit the last index
-  const _obj = objectGet(obj, path.slice(0, -1), create)
-
-  // Set value for last index
-  _obj[path.slice(-1)[0]] = value
+  const parent = writeTarget(obj, path.slice(0, -1), create)
+  setOwn(parent, path[path.length - 1], value)
 
   return obj as any as R
 }
@@ -49,7 +66,7 @@ export function object_Get<T>(
   query: string | Array<string | number>,
   defaultVal: (T | undefined) = undefined,
 ): (T | undefined) {
-  const splitQuery = Array.isArray(query) ? query : query.replace(/(\[(\d)\])/g, '.$2').replace(/^\./, '').split('.')
+  const splitQuery = Array.isArray(query) ? query : query.replace(/(\[(\d+)\])/g, '.$2').replace(/^\./, '').split('.')
 
   if (!splitQuery.length || splitQuery[0] === undefined)
     return obj as T

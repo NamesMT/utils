@@ -15,17 +15,15 @@ export function arrayFromIndexes<T>(arr: T[], idxs: number[]): T[] {
  * @param clone - If false, will modify the original array
  */
 export function removeItemsByIndexes<T>(array: T[], indexes: number[], clone: boolean = true): T[] {
-  // Maybe clone the original array
-  const _array = clone ? [...array] : array
-
-  // Remove elements from the array using splice  
-  for (const index of indexes) {
-    if (index >= 0 && index < _array.length) {
-      _array.splice(index, 1)
-    }
+  const removed = new Set(indexes)
+  const result = clone ? [] : array
+  let write = 0
+  for (let i = 0; i < array.length; i++) {
+    if (!removed.has(i))
+      result[write++] = array[i]
   }
-
-  return _array // Return the modified array
+  result.length = write
+  return result
 }
 
 type KeyedByInternal<T, S extends PropertyKey> = S extends keyof T ? {
@@ -42,11 +40,12 @@ export type KeyedBy<A, S extends PropertyKey> = A extends ReadonlyArray<infer T>
 export function keyBy<A extends ReadonlyArray<Record<PropertyKey, any>>, B extends keyof A[number], I extends B | ((v: A[number]) => PropertyKey)>(array: A, iteratee: I): I extends B ? KeyedBy<A, I> : { [key: PropertyKey]: A[number] } {
   const acc: any = {}
   for (let i = 0; i < array.length; ++i) {
-    acc[
-      (typeof iteratee === 'function')
-        ? iteratee(array[i])
-        : array[i][iteratee as B]
-    ] = array[i]
+    const item = array[i]
+    const key = typeof iteratee === 'function' ? iteratee(item) : item[iteratee as B]
+    if (key === '__proto__')
+      Object.defineProperty(acc, key, { value: item, enumerable: true, writable: true, configurable: true })
+    else
+      acc[key] = item
   }
 
   return acc

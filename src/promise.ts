@@ -51,14 +51,14 @@ export async function getPromiseState<T>(promise: Promise<T>) {
   ) as Promise<{ state: 'pending' } | { state: 'resolved', value: T } | { state: 'rejected', reason: any }>
 }
 
-const _uniquePromiseStore = {} as { [key: string]: Promise<any> }
+const _uniquePromiseStore = Object.create(null) as { [key: string]: Promise<any> }
 /**
  * Execute a unique(singleton) instance of the promise,  
  * multiple calls will all returns the same Promise while it haven't settled
  * 
  * Similar to `createSingletonPromise` but tracked by key instead of a wrapper scope
  * 
- * @param key - defaults to function name + args
+ * @param key - identifies concurrent calls sharing the same work
  * @param promiseCallback - a function that will return a promise
  */
 export function uniquePromise<T extends Promise<unknown>>(key: string, promiseCallback: FnWithArgs<T>): T {
