@@ -1,7 +1,8 @@
 import { arrayFromIndexes, keyBy, removeItemsByIndexes } from '#src/array.js'
+import { whileWithTimeout } from '#src/base.js'
 import { object_Get, objectGet, objectSet } from '#src/object.js'
 import { uniquePromise } from '#src/promise.js'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 
 it('array/arrayFromIndexes', () => {
   const arr = ['a', 'b', 'c', 'd']
@@ -47,4 +48,31 @@ it('shares only pending work, including keys inherited by ordinary objects', asy
   expect(uniquePromise('constructor', async () => 2)).toBe(first)
   await expect(first).resolves.toBe(1)
   await expect(uniquePromise('constructor', async () => 3)).resolves.toBe(3)
+})
+
+it('enforces the deadline even when every callback finishes synchronously', async () => {
+  let calls = 0
+  await expect(whileWithTimeout(() => calls < 3, () => { calls++ }, 0)).rejects.toThrow('timed out')
+  expect(calls).toBe(0)
+})
+
+it('clears timers on success and does not restart after a late callback', async () => {
+  vi.useFakeTimers()
+  try {
+    await whileWithTimeout(false, () => {}, 100)
+    expect(vi.getTimerCount()).toBe(0)
+
+    const pending = Promise.withResolvers<void>()
+    const callback = vi.fn(() => pending.promise)
+    const check = expect(whileWithTimeout(true, callback, 10)).rejects.toThrow('timed out')
+    await vi.advanceTimersByTimeAsync(10)
+    await check
+    pending.resolve()
+    await vi.advanceTimersByTimeAsync(20)
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(vi.getTimerCount()).toBe(0)
+  }
+  finally {
+    vi.useRealTimers()
+  }
 })

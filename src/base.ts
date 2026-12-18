@@ -13,14 +13,42 @@ export function toBase64(v: any) {
 }
 
 export async function whileWithTimeout(condition: Awaitable<boolean> | (() => Awaitable<boolean>), callback: () => void | Promise<void>, timeout = 3000) {
-  let timedout = false
-  sleep(timeout).then(() => timedout = true)
+  const deadline = performance.now() + timeout
+  const error = new Error('whileWithTimeout: timed out')
+  let stopped = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const expiry = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      stopped = true
+      reject(error)
+    }, timeout)
+  })
 
-  while (await (isFunction(condition) ? condition() : condition)) {
-    if (timedout)
-      throw new Error('whileWithTimeout: timed out')
+  async function run() {
+    let lastYield = performance.now()
+    while (true) {
+      if (stopped || !await (isFunction(condition) ? condition() : condition))
+        return
+      if (stopped || performance.now() >= deadline)
+        throw error
 
-    await callback()
+      await callback()
+      if (stopped || performance.now() >= deadline)
+        throw error
+
+      // Immediately fulfilled promises can starve timers and I/O.
+      if (performance.now() - lastYield >= 8) {
+        await sleep(0)
+        lastYield = performance.now()
+      }
+    }
+  }
+
+  try {
+    await Promise.race([run(), expiry])
+  }
+  finally {
+    clearTimeout(timer)
   }
 }
 

@@ -36,6 +36,8 @@ import { createLogger, objectGet } from '@namesmt/utils'
 
 Run `pnpm --filter playground dev` to try `variablePrefix` in the browser. The playground imports the TypeScript source directly and reloads when you edit it.
 
+`whileWithTimeout` applies one deadline to the whole loop, including pending conditions and callbacks. A timeout prevents further iterations. It cannot cancel a callback already in progress or interrupt synchronous JavaScript.
+
 ## Roadmap
 - [ ] Become the legendary 10000x developer
 
