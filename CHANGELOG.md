@@ -1,6 +1,44 @@
 # Changelog
 
 
+## v0.5.22
+
+[compare changes](https://github.com/NamesMT/utils/compare/v0.5.21...v0.5.22)
+
+### 🩹 Fixes
+
+- **release:** Validate canonical versions and order prereleases with semver ([5e01402](https://github.com/NamesMT/utils/commit/5e01402))
+- **release:** Validate notes before pushing the commit and tag atomically ([46d09dc](https://github.com/NamesMT/utils/commit/46d09dc))
+- Isolate object writes and keyed promises and remove original array positions ([f2bd173](https://github.com/NamesMT/utils/commit/f2bd173))
+- Enforce loop deadlines and clear timers on early completion ([7c162d8](https://github.com/NamesMT/utils/commit/7c162d8))
+- Reject failed canvas encodes and preserve data URL bytes ([acb260a](https://github.com/NamesMT/utils/commit/acb260a))
+- Rebuild distribution files when packing local tarballs ([12560ca](https://github.com/NamesMT/utils/commit/12560ca))
+- Mark GitHub prereleases and publish them to npm next ([e5624a1](https://github.com/NamesMT/utils/commit/e5624a1))
+
+### 📖 Documentation
+
+- Add the working-method, conciseness and user-docs rules ([6ebddec](https://github.com/NamesMT/utils/commit/6ebddec))
+- Fix an invented README description in AGENTS.md ([f5617f1](https://github.com/NamesMT/utils/commit/f5617f1))
+- Add the three-tier docs convention ([112c7c0](https://github.com/NamesMT/utils/commit/112c7c0))
+- **agent:** Canonical section names and order, and the method inline ([c10b27e](https://github.com/NamesMT/utils/commit/c10b27e))
+- **agents:** Bound code-comment length, not just its topic ([0b4fc74](https://github.com/NamesMT/utils/commit/0b4fc74))
+- Re-baseline agent docs onto canonical blocks ([59902c8](https://github.com/NamesMT/utils/commit/59902c8))
+
+### 🏡 Chore
+
+- **devcontainer:** Migrate pnpm store mount to XDG ~/.local/share/pnpm ([6768baa](https://github.com/NamesMT/utils/commit/6768baa))
+- Upgrade TypeScript and Vitest and use native Vite reload in the playground ([52b6b4b](https://github.com/NamesMT/utils/commit/52b6b4b))
+
+### ✅ Tests
+
+- **release:** Distinguish invalid versions from non-increasing updates ([de96965](https://github.com/NamesMT/utils/commit/de96965))
+
+### ❤️ Contributors
+
+- Trung Dang ([@NamesMT](https://github.com/NamesMT))
+- Codex
+- NamesMT ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.5.21
 
 [compare changes](https://github.com/NamesMT/utils/compare/v0.5.20...v0.5.21)
