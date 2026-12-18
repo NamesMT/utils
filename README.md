@@ -35,6 +35,8 @@ import { createLogger, objectGet } from '@namesmt/utils'
 
 ## Releasing
 
+Run `pnpm install` before checking a version locally. Use a higher SemVer without a leading `v` or build metadata. For example, `1.0.0-rc.10` follows `1.0.0-rc.2`.
+
 Releases are version-first and manual. Dispatch **Actions → Release → Run workflow** with the
 version to ship (no leading `v`, e.g. `0.6.0`); the `dry-run` input stops before anything is
 pushed or published.
