@@ -58,8 +58,8 @@
     "build": "tsdown",
     "release:check": "node scripts/check-release-version.mjs",
     "release:preview": "pnpm dlx changelogen@latest",
-    "prepare": "simple-git-hooks",
-    "prepublishOnly": "pnpm run build"
+    "prepare": "simple-git-hooks 1>&2",
+    "prepack": "pnpm run build 1>&2"
   },
   "dependencies": {
     "@antfu/utils": "^9.3.0",

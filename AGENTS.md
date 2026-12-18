@@ -49,7 +49,7 @@ pnpm run dev                  # alias of `pnpm run watch`
 - ESLint (`@antfu/eslint-config`) owns lint and formatting; `lint-staged` runs `eslint --fix` on commit.
 - ESM only, import-only `exports` — do not add a CJS build. `.ts` files are imported with a `.js`
   suffix through the `#src/*` alias.
-- Only `dist` is published (`files`); `prepublishOnly` rebuilds it, and `dist` / `coverage` are gitignored.
+- Only `dist` is published (`files`); `prepack` rebuilds it, and `dist` / `coverage` are gitignored.
 
 ## How to work here
 
