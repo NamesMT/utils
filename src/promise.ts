@@ -69,16 +69,34 @@ export function uniquePromise<T extends Promise<unknown>>(key: string, promiseCa
 }
 type Uniquified<T> = Wrapped<T>
 /**
- * Wraps function with uniquePromise
+ * Shares pending work within one wrapper and receiver. Arguments must be JSON-serializable.
  *
  * @param fn - Source function
  * 
- * @param key - Additionally set key prefix in case we have other functions with same name.
+ * @param key - Optional prefix for serialized argument keys.
  */
 // eslint-disable-next-line ts/no-unsafe-function-type
 export function uniquify<T extends Function>(fn: T, key?: string): Uniquified<T> {
-  const newFn = async function (this: any, ...args: any[]) {
-    return uniquePromise(key + fn.name + JSON.stringify(args), () => fn.apply(this, args))
+  // A method may depend on instance state even when its arguments match.
+  const pending = new Map<unknown, Map<string, Promise<unknown>>>()
+  const newFn = async function (this: unknown, ...args: any[]) {
+    const id = (key ?? '') + JSON.stringify(args)
+    const calls = pending.get(this) ?? new Map<string, Promise<unknown>>()
+    const existing = calls.get(id)
+    if (existing)
+      return existing
+
+    const work = Promise.resolve(fn.apply(this, args))
+    calls.set(id, work)
+    pending.set(this, calls)
+    try {
+      return await work
+    }
+    finally {
+      calls.delete(id)
+      if (!calls.size)
+        pending.delete(this)
+    }
   } as any
 
   return Object.defineProperty(newFn, 'name', { value: fn.name, writable: false })

@@ -1,7 +1,8 @@
 import { arrayFromIndexes, keyBy, removeItemsByIndexes } from '#src/array.js'
 import { whileWithTimeout } from '#src/base.js'
 import { object_Get, objectGet, objectSet } from '#src/object.js'
-import { uniquePromise } from '#src/promise.js'
+import { uniquePromise, uniquify } from '#src/promise.js'
+import { toHHMMSS } from '#src/time.js'
 import { expect, it, vi } from 'vitest'
 
 it('array/arrayFromIndexes', () => {
@@ -75,4 +76,32 @@ it('clears timers on success and does not restart after a late callback', async 
   finally {
     vi.useRealTimers()
   }
+})
+
+it('isolates concurrent calls by wrapper and receiver', async () => {
+  const load = uniquify(async function load(this: { id: number }) {
+    return this.id
+  })
+  const a = { id: 1, load }
+  const b = { id: 2, load }
+  const other = uniquify(async () => 3)
+  expect(await Promise.all([a.load(), b.load(), other()])).toEqual([1, 2, 3])
+})
+
+it('shares pending calls and retries after rejection', async () => {
+  const fn = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(42)
+  const load = uniquify(fn)
+  const results = await Promise.allSettled([load(), load()])
+  expect(results.map(r => r.status)).toEqual(['rejected', 'rejected'])
+  expect(fn).toHaveBeenCalledTimes(1)
+  await expect(load()).resolves.toBe(42)
+})
+
+it('formats signed durations with one sign and rounds before splitting', () => {
+  expect(toHHMMSS(-3661)).toBe('-01:01:01')
+  expect(toHHMMSS(-59.5)).toBe('-00:01:00')
+  expect(toHHMMSS(-0.1)).toBe('00:00:00')
+  expect(toHHMMSS(3599.9)).toBe('01:00:00')
+  expect(toHHMMSS(Infinity)).toBe('N/A')
+  expect(toHHMMSS(Number.NaN)).toBe('N/A')
 })
