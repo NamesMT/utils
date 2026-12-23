@@ -1,4 +1,9 @@
 function setOwn(target: any, key: string, value: any) {
+  if (target == null)
+    throw new TypeError(`Cannot set properties of ${target} (setting '${key}')`)
+  if (Object(target) !== target)
+    throw new TypeError(`Cannot create property '${key}' on ${typeof target} '${String(target)}'`)
+
   if (Object.prototype.hasOwnProperty.call(target, key))
     target[key] = value
   else
@@ -7,7 +12,7 @@ function setOwn(target: any, key: string, value: any) {
 
 function writeTarget(target: any, keys: string[], create: boolean) {
   for (const key of keys) {
-    const next = Object.prototype.hasOwnProperty.call(target, key) ? target[key] : undefined
+    const next = target != null && Object.prototype.hasOwnProperty.call(target, key) ? target[key] : undefined
     if (next == null && create) {
       const child = {}
       setOwn(target, key, child)
