@@ -81,12 +81,13 @@ export function uniquify<T extends Function>(fn: T, key?: string): Uniquified<T>
   const pending = new Map<unknown, Map<string, Promise<unknown>>>()
   const newFn = async function (this: unknown, ...args: any[]) {
     const id = (key ?? '') + JSON.stringify(args)
-    const calls = pending.get(this) ?? new Map<string, Promise<unknown>>()
-    const existing = calls.get(id)
+    const existing = pending.get(this)?.get(id)
     if (existing)
       return existing
 
     const work = Promise.resolve(fn.apply(this, args))
+    // Looked up after the call, because `fn` may have called this wrapper itself.
+    const calls = pending.get(this) ?? new Map<string, Promise<unknown>>()
     calls.set(id, work)
     pending.set(this, calls)
     try {
