@@ -39,7 +39,7 @@ pnpm run dev                  # alias of `pnpm run watch`
 
 - `src/index.ts` — package entry; re-exports every module below plus `@antfu/utils`.
 - `src/*.ts` — `array`, `base`, `browser`, `equal`, `object`, `promise`, `string`, `time`, `types`, `uri`.
-- `test/index.test.ts` — the only spec; test imports use the alias with a `.js` suffix (`#src/array.js`).
+- `test/*.test.ts` — specs; test imports use the alias with a `.js` suffix (`#src/array.js`).
 - `playground/` — separate pnpm workspace package (Vite); excluded from `tsconfig.json`.
 - `.github/workflows/` — `ci.yml` (push / PR to `main`) and `release.yml` (dispatch-only, manual).
 
