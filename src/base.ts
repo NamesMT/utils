@@ -12,16 +12,24 @@ export function toBase64(v: any) {
   return isBrowser ? btoa(v) : globalThis.Buffer.from(v).toString('base64')
 }
 
+/** `setTimeout` fires almost at once for longer delays. */
+const MAX_TIMER_DELAY = 2 ** 31 - 1
+
 export async function whileWithTimeout(condition: Awaitable<boolean> | (() => Awaitable<boolean>), callback: () => void | Promise<void>, timeout = 3000) {
   const deadline = performance.now() + timeout
   const error = new Error('whileWithTimeout: timed out')
   let stopped = false
   let timer: ReturnType<typeof setTimeout> | undefined
   const expiry = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      stopped = true
-      reject(error)
-    }, timeout)
+    const arm = (remaining: number) => {
+      timer = setTimeout(() => {
+        if (remaining > MAX_TIMER_DELAY)
+          return arm(remaining - MAX_TIMER_DELAY)
+        stopped = true
+        reject(error)
+      }, Math.min(remaining, MAX_TIMER_DELAY))
+    }
+    arm(timeout)
   })
 
   async function run() {
