@@ -61,7 +61,8 @@ export async function whileWithTimeout(condition: Awaitable<boolean> | (() => Aw
 }
 
 export function escapeRegex(str: string) {
-  return str.replace(/[/\-\\^$*+?.()|[\]{}]/g, '\\$&')
+  // `\-` is a syntax error in `u` and `v` patterns.
+  return str.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&').replace(/-/g, '\\x2d')
 }
 
 export type VariablePrefixed<I extends string | ReadonlyArray<any> | Record<string, any>, P extends string = '', S extends string = ''>

@@ -1,4 +1,4 @@
-import { DetailedError, whileWithTimeout } from '#src/base.js'
+import { DetailedError, escapeRegex, whileWithTimeout } from '#src/base.js'
 import { expect, it, vi } from 'vitest'
 
 it('waits past the longest native timer delay', async () => {
@@ -35,4 +35,12 @@ it('keeps the cause of a DetailedError without serializing it', () => {
   expect(JSON.stringify(error)).not.toContain('cause')
   expect(Object.keys(error)).not.toContain('cause')
   expect('cause' in new DetailedError('failed', { code: 'X' })).toBe(false)
+})
+
+it('escapes text for every RegExp mode, inside and outside a class', () => {
+  const text = 'a-b/c^$*+?.()|[]{}\\'
+  for (const flags of ['', 'u', 'v']) {
+    expect(new RegExp(`^${escapeRegex(text)}$`, flags).test(text)).toBe(true)
+    expect(new RegExp(`^[a${escapeRegex('-')}z]$`, flags).test('m')).toBe(false)
+  }
 })
