@@ -1,4 +1,4 @@
-import { objectGet } from '#src/object.js'
+import { objectGet, objectSet } from '#src/object.js'
 import { expect, it } from 'vitest'
 
 it('returns undefined for paths that continue past a primitive or null', () => {
@@ -6,4 +6,19 @@ it('returns undefined for paths that continue past a primitive or null', () => {
     expect(objectGet({ a: value }, 'a.b')).toBeUndefined()
   expect(objectGet({ a: 0 }, 'a')).toBe(0)
   expect(objectGet({ a: null }, 'a')).toBeNull()
+})
+
+it('names the blocked key when a path crosses a primitive', () => {
+  // spreadsheet-i18n matches the string form of this message.
+  expect(() => objectSet({ menu: 'Menu' }, 'menu.file', 'File')).toThrow(new TypeError('Cannot create property \'file\' on string \'Menu\''))
+  expect(() => objectSet({ a: 0 }, 'a.b.c', 1)).toThrow(new TypeError('Cannot create property \'b\' on number \'0\''))
+  expect(() => objectGet({ a: true }, 'a.b', true)).toThrow(new TypeError('Cannot create property \'b\' on boolean \'true\''))
+  expect(() => objectSet({ a: 'x' }, 'a.__proto__', 1)).toThrow(TypeError)
+})
+
+it('names the missing parent when creation is disabled', () => {
+  const target = {}
+  expect(() => objectSet(target, 'a.b', 1, false)).toThrow(new TypeError('Cannot set properties of undefined (setting \'b\')'))
+  expect(() => objectSet(target, 'a.b.c', 1, false)).toThrow(new TypeError('Cannot set properties of undefined (setting \'c\')'))
+  expect(target).toEqual({})
 })
