@@ -27,12 +27,10 @@ export const replaceMap = replaceByMap
  */
 export function replaceByArray(str: string, replaces: ReadonlyArray<[string | RegExp, string]>, recursive: boolean = false): string {
   const steps = replaces.map(([find, replace]) => typeof find === 'string'
-    // A replacer function keeps `$` sequences in the value literal.
-    ? [new RegExp(escapeRegex(find), 'g'), () => replace] as const
+    ? [new RegExp(escapeRegex(find), 'g'), typeof replace === 'function' ? replace as () => string : () => replace] as const
     : [find, replace] as const)
 
   const doReplaces = () => {
-    // The cast picks one `replace` overload; both replacement kinds are valid.
     for (const [find, replace] of steps)
       str = str.replace(find, replace as string)
   }
