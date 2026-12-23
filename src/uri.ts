@@ -45,8 +45,7 @@ export function dataURIToBlob(dataURI: string) {
 
 export function isValidUrl(urlString: string) {
   const urlPattern = new RegExp('^(?:https?:\\/\\/)?' // validate protocol
-    // eslint-disable-next-line regexp/no-super-linear-backtracking
-    + '(?:(?:[a-z\\d](?:[a-z\\d-]*[a-z\\d])*\\.)+[a-z]{2,}|(?:\\d{1,3}\\.){3}\\d{1,3})' // validate domain name OR ip (v4) address
+    + '(?:(?:[a-z\\d](?:[a-z\\d-]*[a-z\\d])?\\.)+[a-z]{2,}|(?:\\d{1,3}\\.){3}\\d{1,3})' // validate domain name OR ip (v4) address
     + '(?::\\d+)?(?:\\/[-\\w%.~+]*)*' // validate port and path
     + '(?:\\?[;&\\w%.~+=-]*)?' // validate query string
     + '(?:#[-\\w]*)?$', 'i') // validate fragment locator
