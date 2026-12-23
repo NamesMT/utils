@@ -1,5 +1,5 @@
 import { objectGet, objectSet } from '#src/object.js'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 
 it('returns undefined for paths that continue past a primitive or null', () => {
   for (const value of [0, '', false, null, undefined, 1, 'text'])
@@ -21,4 +21,12 @@ it('names the missing parent when creation is disabled', () => {
   expect(() => objectSet(target, 'a.b', 1, false)).toThrow(new TypeError('Cannot set properties of undefined (setting \'b\')'))
   expect(() => objectSet(target, 'a.b.c', 1, false)).toThrow(new TypeError('Cannot set properties of undefined (setting \'c\')'))
   expect(target).toEqual({})
+})
+
+it('adds keys by assignment so reactive proxies see them', () => {
+  const set = vi.fn(Reflect.set)
+  const target = new Proxy<Record<string, any>>({}, { set })
+  objectSet(target, 'a.b', 1)
+  expect(target).toEqual({ a: { b: 1 } })
+  expect(set.mock.calls.map(call => call[1])).toEqual(['a'])
 })

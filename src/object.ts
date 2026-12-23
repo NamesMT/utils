@@ -4,7 +4,8 @@ function setOwn(target: any, key: string, value: any) {
   if (Object(target) !== target)
     throw new TypeError(`Cannot create property '${key}' on ${typeof target} '${String(target)}'`)
 
-  if (Object.prototype.hasOwnProperty.call(target, key))
+  // Assign where possible: reactive proxies only track `set`. Inherited keys are shadowed instead.
+  if (Object.prototype.hasOwnProperty.call(target, key) || !(key in target))
     target[key] = value
   else
     Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true })
