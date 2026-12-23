@@ -1,4 +1,4 @@
-import { asyncToBlob, dataURIToBlob } from '#src/uri.js'
+import { asyncToBlob, dataURIToBlob, isValidUrl } from '#src/uri.js'
 import { expect, it, vi } from 'vitest'
 
 it('rejects the pending promise when a canvas encoder later returns null', async () => {
@@ -35,4 +35,18 @@ it('decodes mixed-case base64 markers and escaped padding', async () => {
 it('rejects non-data URLs and missing delimiters', () => {
   expect(() => dataURIToBlob('https://example.com/a,b')).toThrow(TypeError)
   expect(() => dataURIToBlob('data:text/plain')).toThrow(TypeError)
+})
+
+it('rejects long invalid hosts without exponential backtracking', () => {
+  const started = performance.now()
+  expect(isValidUrl(`${'a'.repeat(26)}!`)).toBe(false)
+  expect(performance.now() - started).toBeLessThan(500)
+  expect(isValidUrl(`${'a'.repeat(10_000)}!`)).toBe(false)
+})
+
+it('accepts the same hosts as before', () => {
+  for (const url of ['a.com', 'https://a-b--c.example.co/x?y=1#z', 'http://127.0.0.1:80/'])
+    expect(isValidUrl(url)).toBe(true)
+  for (const url of ['-a.com', 'a-.com', 'a', 'a..com'])
+    expect(isValidUrl(url)).toBe(false)
 })
