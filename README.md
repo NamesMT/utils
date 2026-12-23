@@ -27,12 +27,14 @@ pnpm install @namesmt/utils
 ### Import:
 ```ts
 // ESM
-import { createLogger, objectGet } from '@namesmt/utils'
+import { DetailedError, objectGet } from '@namesmt/utils'
 ```
 
 `removeItemsByIndexes` uses positions in the original array. Duplicate indexes count once. Pass `false` as the third argument to edit in place.
 
 `objectSet` and `objectGet` with creation enabled use own properties when building paths. Inherited containers stay unchanged.
+
+`replaceByMap` and `replaceByArray` insert values literally. Patterns such as `$1` expand only when the find is a RegExp. Pass `true` as the third argument to repeat until the text settles. This throws if it never does.
 
 `asyncToBlob` rejects if the canvas encoder returns `null`. `dataURIToBlob` accepts inline `data:` URLs with base64, percent-encoded bytes or plain text. Despite its historical name, `blobToDataURI` creates a temporary `blob:` URL. Release it with `URL.revokeObjectURL(url)` when finished.
 
