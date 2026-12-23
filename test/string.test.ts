@@ -29,3 +29,7 @@ it('throws instead of hanging when recursive replacements never settle', () => {
   expect(() => replaceByMap('a', { a: 'ab' }, true)).toThrow('never settle')
   expect(() => replaceByArray('ab', [[/^(.)(.)$/, '$2$1']], true)).toThrow('never settle')
 })
+
+it('still calls an untyped replacer function', () => {
+  expect(replaceByArray('a-b', [['-', (() => '+') as any]])).toBe('a+b')
+})
