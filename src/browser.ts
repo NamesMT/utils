@@ -11,6 +11,6 @@ export function browserDownloadFile(file: File) {
   // Remove from DOM after a delay cause some browsers like it that way
   setTimeout(() => {
     URL.revokeObjectURL(el.href)
-    el.parentNode!.removeChild(el)
+    el.remove()
   }, 60000)
 }
