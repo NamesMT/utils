@@ -97,6 +97,23 @@ it('shares pending calls and retries after rejection', async () => {
   await expect(load()).resolves.toBe(42)
 })
 
+it('keeps sharing an outer call after a call nested inside it settles', async () => {
+  const outer = Promise.withResolvers<void>()
+  const fn = vi.fn(async function (this: { load: (id: number) => Promise<void> }, id: number) {
+    if (id === 1) {
+      void this.load(2)
+      await outer.promise
+    }
+  })
+  const tree = { load: uniquify(fn) }
+  const first = tree.load(1)
+  await new Promise(resolve => setTimeout(resolve))
+  const second = tree.load(1)
+  outer.resolve()
+  await Promise.all([first, second])
+  expect(fn.mock.calls).toEqual([[1], [2]])
+})
+
 it('formats signed durations with one sign and rounds before splitting', () => {
   expect(toHHMMSS(-3661)).toBe('-01:01:01')
   expect(toHHMMSS(-59.5)).toBe('-00:01:00')
