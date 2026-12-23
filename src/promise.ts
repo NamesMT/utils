@@ -86,7 +86,7 @@ export function uniquify<T extends Function>(fn: T, key?: string): Uniquified<T>
       return existing
 
     const work = Promise.resolve(fn.apply(this, args))
-    // Looked up after the call, because `fn` may have called this wrapper itself.
+    // Re-read: `fn` may have re-entered this wrapper.
     const calls = pending.get(this) ?? new Map<string, Promise<unknown>>()
     calls.set(id, work)
     pending.set(this, calls)
