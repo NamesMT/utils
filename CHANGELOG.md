@@ -1,6 +1,40 @@
 # Changelog
 
 
+## v0.5.23
+
+[compare changes](https://github.com/NamesMT/utils/compare/v0.5.22...v0.5.23)
+
+### 🩹 Fixes
+
+- Isolate pending calls by wrapper and receiver and format signed durations ([0301f88](https://github.com/NamesMT/utils/commit/0301f88))
+- Insert replacement values literally and match Object.prototype names ([a36c3d9](https://github.com/NamesMT/utils/commit/a36c3d9))
+- Repeat replacements when recursive is set ([592a050](https://github.com/NamesMT/utils/commit/592a050))
+- Stop isValidUrl hanging on long invalid hosts ([900d196](https://github.com/NamesMT/utils/commit/900d196))
+- Honour infinite and very long whileWithTimeout deadlines ([cef1965](https://github.com/NamesMT/utils/commit/cef1965))
+- Keep the cause passed to DetailedError ([6151424](https://github.com/NamesMT/utils/commit/6151424))
+- Make escapeRegex output valid with the u and v flags ([e5eefb2](https://github.com/NamesMT/utils/commit/e5eefb2))
+- Return undefined when objectGet reads past a falsy value ([b17a1d9](https://github.com/NamesMT/utils/commit/b17a1d9))
+- Name the blocked key when objectSet crosses a primitive ([db906c1](https://github.com/NamesMT/utils/commit/db906c1))
+- Let reactive proxies track keys added by objectSet ([5fd9d48](https://github.com/NamesMT/utils/commit/5fd9d48))
+- Keep sharing pending uniquify calls when the function calls itself ([df9eeca](https://github.com/NamesMT/utils/commit/df9eeca))
+- Ignore an already removed link in browserDownloadFile ([bdd5dd2](https://github.com/NamesMT/utils/commit/bdd5dd2))
+- Keep calling untyped replacer functions ([962ec0f](https://github.com/NamesMT/utils/commit/962ec0f))
+
+### 📖 Documentation
+
+- Describe replacements and correct the import example ([4284df0](https://github.com/NamesMT/utils/commit/4284df0))
+- Remove dead pointers and shorten a comment ([30289ef](https://github.com/NamesMT/utils/commit/30289ef))
+
+### 🤖 CI
+
+- Check npm provenance metadata and support guarded publish-only retries ([5547266](https://github.com/NamesMT/utils/commit/5547266))
+- Update Node actions and limit checkout credentials to read-only fetches ([5b3623c](https://github.com/NamesMT/utils/commit/5b3623c))
+
+### ❤️ Contributors
+
+- Trung Dang ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.5.22
 
 [compare changes](https://github.com/NamesMT/utils/compare/v0.5.21...v0.5.22)
