@@ -35,7 +35,7 @@ export function objectGet<R = any>(obj: any, path: string | string[], create?: b
   if (create)
     return writeTarget(obj, path, true)
 
-  return path.reduce((prev, curr) => prev && prev[curr], obj)
+  return path.reduce((prev, curr) => prev?.[curr], obj)
 }
 
 /**
