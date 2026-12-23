@@ -116,8 +116,8 @@ export class DetailedError extends Error {
    */
   public statusCode?: any
 
-  constructor(message: string, options: { detail?: any, code?: any, statusCode?: number, log?: any } = {}) {
-    super(message)
+  constructor(message: string, options: { detail?: any, code?: any, statusCode?: number, log?: any, cause?: unknown } = {}) {
+    super(message, options)
     this.name = 'DetailedError'
     this.log = options.log
     this.detail = options.detail

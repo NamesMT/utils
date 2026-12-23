@@ -1,4 +1,4 @@
-import { whileWithTimeout } from '#src/base.js'
+import { DetailedError, whileWithTimeout } from '#src/base.js'
 import { expect, it, vi } from 'vitest'
 
 it('waits past the longest native timer delay', async () => {
@@ -26,4 +26,13 @@ it('runs to completion with an infinite timeout', async () => {
     await new Promise(resolve => setTimeout(resolve, 5))
   }, Infinity)
   expect(calls).toBe(3)
+})
+
+it('keeps the cause of a DetailedError without serializing it', () => {
+  const cause = new Error('secret')
+  const error = new DetailedError('failed', { code: 'X', cause })
+  expect(error.cause).toBe(cause)
+  expect(JSON.stringify(error)).not.toContain('cause')
+  expect(Object.keys(error)).not.toContain('cause')
+  expect('cause' in new DetailedError('failed', { code: 'X' })).toBe(false)
 })
